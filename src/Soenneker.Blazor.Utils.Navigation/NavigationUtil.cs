@@ -23,7 +23,7 @@ public sealed class NavigationUtil : INavigationUtil
     public NavigationUtil(NavigationManager navigationManager)
     {
         _navigationManager = navigationManager ?? throw new ArgumentNullException(nameof(navigationManager));
-        _history = new List<string>(_minHistorySize + _additionalHistorySize)
+        _history = new List<string>(5)
         {
             _navigationManager.Uri
         };
