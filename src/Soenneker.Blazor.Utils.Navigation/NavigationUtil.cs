@@ -19,6 +19,7 @@ public sealed class NavigationUtil : INavigationUtil
     private const int _additionalHistorySize = 64;
     private readonly NavigationManager _navigationManager;
     private readonly List<string> _history;
+    private Uri? _currentUri;
 
     public NavigationUtil(NavigationManager navigationManager)
     {
@@ -149,8 +150,12 @@ public sealed class NavigationUtil : INavigationUtil
 
     public Uri GetCurrentUri()
     {
-        Uri result = _navigationManager.ToAbsoluteUri(_navigationManager.Uri);
-        return result;
+        string current = _navigationManager.Uri;
+        Uri? cached = _currentUri;
+        if (cached is not null && cached.OriginalString == current)
+            return cached;
+
+        return _currentUri = _navigationManager.ToAbsoluteUri(current);
     }
 
     private void ValidateLocalTarget(string target, string parameterName)
