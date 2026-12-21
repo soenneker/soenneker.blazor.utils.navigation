@@ -20,6 +20,7 @@ public sealed class NavigationUtil : INavigationUtil
     private readonly NavigationManager _navigationManager;
     private readonly List<string> _history;
     private Uri? _currentUri;
+    private Uri? _applicationBase;
 
     public NavigationUtil(NavigationManager navigationManager)
     {
@@ -163,7 +164,11 @@ public sealed class NavigationUtil : INavigationUtil
         ArgumentException.ThrowIfNullOrWhiteSpace(target, parameterName);
 
         Uri absoluteTarget = _navigationManager.ToAbsoluteUri(target);
-        var applicationBase = new Uri(_navigationManager.BaseUri, UriKind.Absolute);
+        string baseUri = _navigationManager.BaseUri;
+        Uri? applicationBase = _applicationBase;
+        if (applicationBase is null || applicationBase.OriginalString != baseUri)
+            _applicationBase = applicationBase = new Uri(baseUri, UriKind.Absolute);
+
 
         if (!applicationBase.IsBaseOf(absoluteTarget))
             throw new ArgumentException("Authentication navigation targets must remain within the application base URI.", parameterName);
